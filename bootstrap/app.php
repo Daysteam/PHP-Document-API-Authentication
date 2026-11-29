@@ -82,7 +82,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     'success' => false,
                     'code' => 500,
                     'message' => 'Server error'
-                ]);
+                ],500);
             }
         });
     })->create();
