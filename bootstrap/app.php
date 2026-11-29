@@ -11,6 +11,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -85,4 +86,18 @@ return Application::configure(basePath: dirname(__DIR__))
                 ],500);
             }
         });
+
+        // 403: unauthorised
+        $exceptions->render(
+            function(HttpException $e, Request $request){
+                if($request->is('api/*') && $e->getStatusCode() === 403){
+                    return response()->json([
+                        'success' => false,
+                        'code' => 403,
+                        'message' => "Unauthorised"
+                    ],403);
+                }
+            }
+        );
+        
     })->create();
