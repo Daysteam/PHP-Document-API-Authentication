@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo(fn(Request $request) => $request->is('api/*') ? null : route('login'));
+        $middleware->redirectGuestsTo(null);
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);
@@ -42,6 +42,19 @@ return Application::configure(basePath: dirname(__DIR__))
                 ],401);
             }
         });
+
+        // 403: unauthorised
+        $exceptions->render(
+            function(HttpException $e, Request $request){
+                if($request->is('api/*') && $e->getStatusCode() === 403){
+                    return response()->json([
+                        'success' => false,
+                        'code' => 403,
+                        'message' => "Unauthorised"
+                    ],403);
+                }
+            }
+        );
 
         // 404: Model atau route tidak ditemukan
         $exceptions->render(function(NotFoundHttpException $e, Request $request){
@@ -95,18 +108,5 @@ return Application::configure(basePath: dirname(__DIR__))
                 ],500);
             }
         });
-
-        // 403: unauthorised
-        $exceptions->render(
-            function(HttpException $e, Request $request){
-                if($request->is('api/*') && $e->getStatusCode() === 403){
-                    return response()->json([
-                        'success' => false,
-                        'code' => 403,
-                        'message' => "Unauthorised"
-                    ],403);
-                }
-            }
-        );
         
     })->create();
