@@ -9,6 +9,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -79,6 +80,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // 500 Server error
         $exceptions->render(function(Throwable $e, Request $request){
             if($request->is('api/*')){
+                Log::warning('Internal Server Error',[
+                    'exception' => get_class($e),
+                    'message'   => $e->getMessage(),
+                    'file'      => $e->getFile(),
+                    'line'      => $e->getLine(),
+                    'url'       => $request->fullUrl(),
+                    'method'    => $request->method(),
+                ]);
                 return response()->json([
                     'success' => false,
                     'code' => 500,
