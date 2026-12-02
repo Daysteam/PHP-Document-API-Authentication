@@ -34,8 +34,8 @@ class AuthController extends Controller
     public function register(Request $request){
         $validated = $request->validate([
             'name' => 'required|min:5',
-            'email' => 'required|email',
-            'password' => 'required|min:5'
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:10'
         ]);
 
         $user = User::create([
