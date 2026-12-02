@@ -7,11 +7,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:5,1')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
+    Route::post('register', [AuthController::class,'register']);
 });
-Route::post('register', [AuthController::class,'register']);
 
 Route::middleware('auth:api')->group(function(){
     Route::apiResource('siswas',SiswaController::class)->middleware('role:admin');
     Route::post('logout', [AuthController::class,'logout']);
     Route::get('profile', [AuthController::class,'profile']);
+    Route::get('refresh', [AuthController::class,'refresh']);
 });
