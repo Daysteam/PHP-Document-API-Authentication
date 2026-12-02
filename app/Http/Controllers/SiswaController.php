@@ -61,10 +61,20 @@ class SiswaController extends Controller
      */
     public function update(Request $request, Siswa $siswa)
     {
+        $required = $request->isMethod('put') ? 'required' : 'sometimes';
+
+        if ($request->isMethod('patch') && empty($request->all())) {
+            return response()->json([
+                'success' => false,
+                'code' => 422,
+                'message' => 'Minimal satu field harus dikirim'
+            ], 422);
+        }
+        
         $validated = $request->validate([
-            'nama' => 'sometimes|string|min:5|max:20',
-            'kelas' => 'sometimes|string|max:10',
-            'jurusan' => 'sometimes|string|max:10'
+            'nama' => "$required|string|min:5|max:20",
+            'kelas' => "$required|string|max:10",
+            'jurusan' => "$required|string|max:10"
         ]);
 
         $siswa->update($validated);
