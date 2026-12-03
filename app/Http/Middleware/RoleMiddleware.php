@@ -17,11 +17,7 @@ class RoleMiddleware
         $user = auth('api')->user();
 
         if (!in_array($user->role, $roles, true)) {
-            return response()->json([
-                'success' => false,
-                'code' => 403,  
-                'message' => 'Anda tidak memiliki izin'
-            ], 403);
+            abort(403);
         }
 
         return $next($request);
