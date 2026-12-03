@@ -51,7 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     return response()->json([
                         'success' => false,
                         'code' => 403,
-                        'message' => "Unauthorised"
+                        'message' => "Forbidden"
                     ],403);
                 }
             }
