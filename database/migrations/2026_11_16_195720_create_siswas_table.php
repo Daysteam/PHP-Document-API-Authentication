@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('nama',20);
             $table->string('kelas',10);
             $table->string('jurusan',10);
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete()->cascadeOnUpdate();
             $table->timestamps();
         });
     }

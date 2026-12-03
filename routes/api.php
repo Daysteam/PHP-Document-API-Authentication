@@ -11,7 +11,7 @@ Route::middleware('throttle:5,1')->group(function () {
 });
 
 Route::middleware('auth:api')->group(function(){
-    Route::apiResource('siswas',SiswaController::class)->middleware('role:admin');
+    Route::apiResource('siswas',SiswaController::class)->middleware('role:admin,siswa');
     Route::post('logout', [AuthController::class,'logout']);
     Route::get('profile', [AuthController::class,'profile']);
     Route::get('refresh', [AuthController::class,'refresh']);

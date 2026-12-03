@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\SiswaResource;
 use App\Models\Siswa;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class SiswaController extends Controller
 {
@@ -12,13 +16,14 @@ class SiswaController extends Controller
      */
     public function index()
     {
+        $this->authorize('viewAny', Siswa::class);
         $siswas = Siswa::all();
 
         return response()->json([
             'success' => true,
             'code' => 200,
             'message' => 'Berhasil mengambil data siswa',
-            'data' => $siswas
+            'data' => SiswaResource::collection($siswas)
         ],200);
     }
 
@@ -27,19 +32,38 @@ class SiswaController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Siswa::class);
+
         $validated = $request->validate([
             'nama' => 'required|string|min:5|max:20',
             'kelas' => 'required|string|max:10',
-            'jurusan' => 'required|string|max:10'
+            'jurusan' => 'required|string|max:10',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:10'
         ]);
 
-        $siswa = Siswa::create($validated);
+        $siswa = DB::transaction(function() use ($validated) {
+            $user = User::create([
+                'nama' => $validated['nama'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password'])
+            ]);
+
+            $siswa = Siswa::create([
+                'user_id' => $user->id,
+                'nama' => $validated['nama'],
+                'kelas' => $validated['kelas'],
+                'jurusan' => $validated['jurusan']
+            ]);
+
+            return $siswa;
+        });
 
         return response()->json([
             'success' => true,
             'code' => 201,
             'message' => 'Berhasil membuat siswa',
-            'data' => $siswa
+            'data' => new SiswaResource($siswa)
         ],201);
     }
 
@@ -48,11 +72,13 @@ class SiswaController extends Controller
      */
     public function show(Siswa $siswa)
     {
+        $this->authorize('view', $siswa);
+
         return response()->json([
             'success' => true,
             'code' => 200,
             'message' => 'Berhasil mengambil data siswa',
-            'data' => $siswa
+            'data' => new SiswaResource($siswa)
         ],200);
     }
 
@@ -61,6 +87,8 @@ class SiswaController extends Controller
      */
     public function update(Request $request, Siswa $siswa)
     {
+        $this->authorize('update', $siswa);
+
         $required = $request->isMethod('put') ? 'required' : 'sometimes';
 
         if ($request->isMethod('patch') && empty($request->all())) {
@@ -83,7 +111,7 @@ class SiswaController extends Controller
             'success' => true,
             'code' => 200,
             'message' => 'Berhasil mengupdate siswa',
-            'data' => $siswa
+            'data' => new SiswaResource($siswa)
         ],200);
     }
 
@@ -92,6 +120,8 @@ class SiswaController extends Controller
      */
     public function destroy(Siswa $siswa)
     {
+        $this->authorize('delete', $siswa);
+        
         $siswa->delete();
 
         return response()->json([
